@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantonese Lesson 3</title>
+    <!-- 引入 Tailwind CSS 进行页面美化 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 相关库 -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- 引入 Babel 用于在浏览器中编译 React JSX 代码 -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .animate-shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-gray-800 selection:bg-indigo-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Data ---
+        const vocabData = [
+          { id: 1, char: '前日', jyutping: 'cin4 jat6', eng: 'The day before yesterday', category: 'time' },
+          { id: 2, char: '琴日 / 寻日', jyutping: 'kam4 jat6 / cam4 jat6', eng: 'Yesterday', category: 'time' },
+          { id: 3, char: '今日', jyutping: 'gam1 jat6', eng: 'Today', category: 'time' },
+          { id: 4, char: '听日', jyutping: 'ting1 jat6', eng: 'Tomorrow', category: 'time' },
+          { id: 5, char: '后日', jyutping: 'hau6 jat6', eng: 'The day after tomorrow', category: 'time' },
+          { id: 6, char: '睇戏', jyutping: 'tai2 hei3', eng: 'Watch a movie', category: 'activities' },
+          { id: 7, char: '听歌', jyutping: 'teng1 go1', eng: 'Listen to music', category: 'activities' },
+          { id: 8, char: '打机', jyutping: 'daa2 gei1', eng: 'Play video games', category: 'activities' },
+          { id: 9, char: '踢波', jyutping: 'tek3 bo1', eng: 'Play soccer', category: 'activities' },
+          { id: 10, char: '行街', jyutping: 'haang4 gaai1', eng: 'Go shopping', category: 'activities' },
+          { id: 11, char: '唱K', jyutping: 'coeng3 K', eng: 'Sing Karaoke', category: 'activities' },
+          { id: 12, char: '去旅行', jyutping: 'heoi3 leoi5 hang4', eng: 'Go travelling', category: 'activities' },
+          { id: 13, char: '去蒲', jyutping: 'heoi3 pou4', eng: 'To go out partying (nightclubs, bars)', category: 'slang' },
+          { id: 14, char: '打卡', jyutping: 'daa2 kaa1', eng: 'Take photos/check-in for social media', category: 'slang' },
+          { id: 15, char: '好 hea', jyutping: 'hou2 hea', eng: 'Very relaxed, aimless, chilling', category: 'slang' },
+        ];
+
+        const matchPairs = {
+          '睇 (tai2)': '戏 (hei3)',
+          '听 (teng1)': '歌 (go1)',
+          '打 (daa2)': '机 (gei1)',
+          '踢 (tek3)': '波 (bo1)',
+          '行 (haang4)': '街 (gaai1)',
+        };
+
+        const slangQuestions = [
+          { id: 1, scenario: 'Sitting on the sofa doing nothing.', answer: 'hea', options: ['hea', 'daa2 kaa1', 'pou4'] },
+          { id: 2, scenario: 'Taking a selfie at a famous art wall.', answer: 'daa2 kaa1', options: ['hea', 'daa2 kaa1', 'pou4'] },
+          { id: 3, scenario: 'Dancing at a club at 2 AM.', answer: 'pou4', options: ['hea', 'daa2 kaa1', 'pou4'] },
+        ];
+
+        // --- Components ---
+        const Flashcard = ({ item }) => {
+          const [isFlipped, setIsFlipped] = useState(false);
+
+          return (
+            <div 
+              className="relative w-full h-40 cursor-pointer perspective-1000"
+              onClick={() => setIsFlipped(!isFlipped)}
+            >
+              <div className={`w-full h-full transition-transform duration-500 transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+                <div className="absolute w-full h-full backface-hidden flex flex-col items-center justify-center bg-white border-2 border-indigo-100 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                  <span className="text-3xl font-bold text-gray-800 mb-2">{item.char}</span>
+                  <span className="text-sm text-indigo-500 flex items-center gap-1">🖱️ Click to flip</span>
+                </div>
+                <div className="absolute w-full h-full backface-hidden rotate-y-180 flex flex-col items-center justify-center bg-indigo-50 border-2 border-indigo-200 rounded-xl shadow-sm p-4 text-center">
+                  <span className="text-xl font-medium text-indigo-700 mb-2">{item.jyutping}</span>
+                  <span className="text-md text-gray-600">{item.eng}</span>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const ReviewSection = () => {
+          const [filter, setFilter] = useState('time');
+          
+          return (
+            <div className="space-y-8 animate-fade-in">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold text-gray-800">Review & Warm-up (复习与热身)</h2>
+                <p className="text-gray-600">Click the cards to see the Jyutping pronunciation and English meaning.</p>
+              </div>
+
+              <div className="flex justify-center gap-2 mb-6 flex-wrap">
+                {[
+                  { id: 'time', label: 'Time (时间)' },
+                  { id: 'activities', label: 'Activities (活动)' },
+                  { id: 'slang', label: 'Slang (潮语)' }
+                ].map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setFilter(cat.id)}
+                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                      filter === cat.id ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-gray-600 border border-gray-200 hover:bg-indigo-50'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                {vocabData.filter(v => v.category === filter).map(item => (
+                  <Flashcard key={item.id} item={item} />
+                ))}
+              </div>
+
+              <div className="mt-12 bg-indigo-50 rounded-2xl p-6 border border-indigo-100">
+                <h3 className="text-xl font-bold text-indigo-900 mb-4 flex items-center gap-2">
+                  📖 Key Sentence Patterns (核心句型)
+                </h3>
+                <div className="space-y-4">
+                  <div className="bg-white p-4 rounded-xl shadow-sm">
+                    <p className="text-sm font-semibold text-gray-500 mb-1">Pattern 1: Making an Invitation</p>
+                    <p className="text-lg text-gray-800 font-medium">[Time] + <span className="text-indigo-600">得唔得闲啊？ (dak1 m4 dak1 haan4 aa3?)</span></p>
+                    <p className="text-gray-600 mt-1">Are you free at [Time]?</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-xl shadow-sm">
+                    <p className="text-sm font-semibold text-gray-500 mb-1">Pattern 2: Proposing an Activity</p>
+                    <p className="text-lg text-gray-800 font-medium"><span className="text-emerald-600">不如一齐去 (bat1 jyu4 jat1 cai4 heoi3)</span> + [Activity] + <span className="text-emerald-600">啦？ (laa1?)</span></p>
+                    <p className="text-gray-600 mt-1">How about we go [Activity] together?</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-xl shadow-sm">
+                    <p className="text-sm font-semibold text-gray-500 mb-1">Pattern 3: Sequencing</p>
+                    <p className="text-lg text-gray-800 font-medium"><span className="text-amber-600">先 (sin1)</span> ... [First Action] ... <span className="text-amber-600">然后 (jin4 hau6)</span> ... [Next Action]</p>
+                    <p className="text-gray-600 mt-1">First ..., Then ...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const ExerciseSection = () => {
+          const [leftSelection, setLeftSelection] = useState(null);
+          const [matched, setMatched] = useState([]);
+          const [shakeCard, setShakeCard] = useState(null);
+          
+          const leftItems = Object.keys(matchPairs);
+          const [rightItems] = useState(() => {
+            return Object.values(matchPairs).sort(() => Math.random() - 0.5);
+          });
+
+          const handleMatchSelect = (type, value) => {
+            if (type === 'left') {
+              if (matched.includes(value)) return;
+              setLeftSelection(leftSelection === value ? null : value);
+            } else {
+              if (!leftSelection) return;
+              if (matchPairs[leftSelection] === value) {
+                setMatched([...matched, leftSelection]);
+                setLeftSelection(null);
+              } else {
+                setShakeCard(value);
+                setTimeout(() => setShakeCard(null), 500);
+              }
+            }
+          };
+
+          const [slangAnswers, setSlangAnswers] = useState({});
+          const [showSlangResults, setShowSlangResults] = useState(false);
+
+          const handleSlangSelect = (id, ans) => {
+            setSlangAnswers({ ...slangAnswers, [id]: ans });
+          };
+
+          const checkSlangScore = () => {
+            setShowSlangResults(true);
+          };
+
+          return (
+            <div className="space-y-12 animate-fade-in pb-12">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold text-gray-800">Exercises (课后练习)</h2>
+                <p className="text-gray-600">Test your Cantonese knowledge from Lesson 3!</p>
+              </div>
+
+              {/* Exercise 1 */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-sm">Part 1</span>
+                  Matching Exercise (连线练习)
+                </h3>
+                <p className="text-gray-600 mb-6">Click a verb on the left, then click its matching noun on the right.</p>
+                
+                <div className="flex justify-between gap-4 max-w-lg mx-auto">
+                  <div className="flex flex-col gap-3 w-1/2">
+                    {leftItems.map((item) => {
+                      const isMatched = matched.includes(item);
+                      const isSelected = leftSelection === item;
+                      return (
+                        <button
+                          key={item}
+                          disabled={isMatched}
+                          onClick={() => handleMatchSelect('left', item)}
+                          className={`p-4 rounded-xl font-medium text-lg transition-all ${
+                            isMatched ? 'bg-green-100 text-green-700 opacity-50 cursor-not-allowed border-2 border-green-200' 
+                            : isSelected ? 'bg-indigo-600 text-white shadow-lg transform scale-105 border-2 border-indigo-600'
+                            : 'bg-gray-50 text-gray-700 hover:bg-indigo-50 border-2 border-transparent hover:border-indigo-200'
+                          }`}
+                        >
+                          {item}
+                          {isMatched && <span className="inline ml-2">✅</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  
+                  <div className="flex flex-col gap-3 w-1/2">
+                    {rightItems.map((item) => {
+                      const isMatched = matched.some(leftItem => matchPairs[leftItem] === item);
+                      const isShaking = shakeCard === item;
+                      return (
+                        <button
+                          key={item}
+                          disabled={isMatched}
+                          onClick={() => handleMatchSelect('right', item)}
+                          className={`p-4 rounded-xl font-medium text-lg transition-all ${
+                            isMatched ? 'bg-green-100 text-green-700 opacity-50 cursor-not-allowed border-2 border-green-200' 
+                            : isShaking ? 'bg-red-100 text-red-700 border-2 border-red-300 animate-shake'
+                            : 'bg-gray-50 text-gray-700 hover:bg-indigo-50 border-2 border-transparent hover:border-indigo-200'
+                          }`}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                
+                {matched.length === leftItems.length && (
+                  <div className="mt-6 p-4 bg-green-50 text-green-700 rounded-xl flex items-center justify-center gap-2 font-medium">
+                    ✅ Great job! You matched all the action verbs.
+                  </div>
+                )}
+              </div>
+
+              {/* Exercise 2 */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-sm">Part 2</span>
+                  Match the Vibe (边种感觉?)
+                </h3>
+                <p className="text-gray-600 mb-6">Select the correct Cantonese slang for each scenario.</p>
+                
+                <div className="space-y-6">
+                  {slangQuestions.map((q) => (
+                    <div key={q.id} className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                      <span className="text-gray-800 font-medium">"{q.scenario}"</span>
+                      <div className="flex gap-2">
+                        {q.options.map(opt => {
+                          const isSelected = slangAnswers[q.id] === opt;
+                          let btnClass = isSelected ? 'bg-indigo-600 text-white' : 'bg-white text-gray-600 border border-gray-300 hover:bg-indigo-50';
+                          
+                          if (showSlangResults && isSelected) {
+                            btnClass = opt === q.answer ? 'bg-green-500 text-white' : 'bg-red-500 text-white';
+                          } else if (showSlangResults && opt === q.answer) {
+                            btnClass = 'bg-green-100 text-green-700 border border-green-500';
+                          }
+
+                          return (
+                            <button
+                              key={opt}
+                              disabled={showSlangResults}
+                              onClick={() => handleSlangSelect(q.id, opt)}
+                              className={`px-4 py-2 rounded-lg font-medium transition-colors ${btnClass}`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!showSlangResults ? (
+                  <button 
+                    onClick={checkSlangScore}
+                    disabled={Object.keys(slangAnswers).length < slangQuestions.length}
+                    className="mt-6 w-full py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                  >
+                    Check Answers
+                  </button>
+                ) : (
+                  <button 
+                    onClick={() => { setShowSlangResults(false); setSlangAnswers({}); }}
+                    className="mt-6 w-full py-3 bg-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-300 transition-colors flex items-center justify-center gap-2"
+                  >
+                    🔄 Try Again
+                  </button>
+                )}
+              </div>
+              
+              {/* Exercise 3 */}
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                 <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <span className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-lg text-sm">Part 3</span>
+                  Roleplay Scenarios (情景扮演)
+                </h3>
+                <p className="text-gray-600 mb-6">Translate the English objective into Cantonese using the patterns learned.</p>
+                
+                <div className="bg-amber-50 rounded-xl p-5 border border-amber-100 space-y-4">
+                  <div>
+                     <h4 className="font-bold text-amber-900 mb-2">Scenario: Ah Ming's Birthday</h4>
+                     <p className="text-amber-800 text-sm">You want to invite Ah Ming out tomorrow night for his birthday. You suggest a cafe first, then karaoke.</p>
+                  </div>
+                  
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-amber-50">
+                    <p className="text-gray-500 text-sm mb-2">1. Ask if he is free tomorrow night.</p>
+                    <p className="text-gray-800 font-medium">听晚得唔得闲啊？</p>
+                    <p className="text-indigo-600 text-sm mt-1">ting1 maan5 dak1 m4 dak1 haan4 aa3?</p>
+                  </div>
+
+                  <div className="bg-white rounded-lg p-4 shadow-sm border border-amber-50">
+                     <p className="text-gray-500 text-sm mb-2">2. Suggest Cafe first, then Karaoke.</p>
+                     <p className="text-gray-800 font-medium">不如我哋去咖啡店坐下先，然后去唱K啦。</p>
+                     <p className="text-indigo-600 text-sm mt-1">bat1 jyu4 ngo5 dei6 heoi3 gaa3 fe1 dim3 co5 haa5 sin1, jin4 hau6 heoi3 coeng3 K laa1.</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          );
+        };
+
+        const StorySentence = ({ char, jp, eng }) => (
+          <div className="bg-white rounded-xl p-5 shadow-sm border border-indigo-50 hover:shadow-md transition-all hover:-translate-y-1">
+            <p className="text-xl font-medium text-gray-800 leading-relaxed mb-2">{char}</p>
+            <p className="text-md text-indigo-600 mb-1 font-mono">{jp}</p>
+            <p className="text-sm text-gray-500">{eng}</p>
+          </div>
+        );
+
+        const ReadingSection = () => {
+          return (
+            <div className="space-y-8 animate-fade-in pb-12">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold text-gray-800">Reading Practice (朗读练习)</h2>
+                <p className="text-gray-600">Read this short story about weekend plans out loud!</p>
+              </div>
+              
+              <div className="max-w-2xl mx-auto">
+                <div className="bg-indigo-50 rounded-t-2xl p-6 border-x border-t border-indigo-100 flex items-center gap-4">
+                  <span className="text-4xl">📝</span>
+                  <div>
+                    <h3 className="text-xl font-bold text-indigo-900">My Weekend Plans</h3>
+                    <p className="text-sm text-indigo-700 mt-1">我嘅周末计划 (ngo5 ge3 zau1 mut6 gai3 waak6)</p>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-50 p-6 rounded-b-2xl border-x border-b border-gray-100 space-y-4">
+                  <StorySentence 
+                    char="听日系星期六，终于得闲啦！" 
+                    jp="ting1 jat6 hai6 sing1 kei4 luk6, zung1 jyu1 dak1 haan4 laa3!" 
+                    eng="Tomorrow is Saturday, I am finally free!" 
+                  />
+                  <StorySentence 
+                    char="我同朋友打算先去新嘅咖啡店打卡，然后去行街。" 
+                    jp="ngo5 tung4 pang4 jau5 daa2 syun3 sin1 heoi3 san1 ge3 gaa3 fe1 dim3 daa2 kaa1, jin4 hau6 heoi3 haang4 gaai1." 
+                    eng="My friend and I plan to go check in at a new cafe first, then go shopping." 
+                  />
+                  <StorySentence 
+                    char="夜晚再一齐去睇戏。" 
+                    jp="je6 maan5 zoi3 jat1 cai4 heoi3 tai2 hei3." 
+                    eng="At night, we will go watch a movie together." 
+                  />
+                  <StorySentence 
+                    char="后日星期日，我只想喺屋企hea," 
+                    jp="hau6 jat6 sing1 kei4 jat6, ngo5 zi2 soeng2 hai2 uk1 kei2 hea," 
+                    eng="The day after tomorrow is Sunday, I just want to chill at home," 
+                  />
+                  <StorySentence 
+                    char="我会一个人听歌同打机。" 
+                    jp="ngo5 wui5 jat1 go3 jan4 teng1 go1 tung4 daa2 gei1." 
+                    eng="I will listen to music and play video games by myself." 
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('review');
+
+          return (
+            <div className="min-h-screen">
+              <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex justify-between items-center h-16">
+                    <h1 className="text-xl font-bold text-indigo-600 flex items-center gap-2">
+                      <span className="text-2xl">🇭🇰</span> Lesson 3: Let's Make Plans!
+                    </h1>
+                  </div>
+                  
+                  <div className="flex gap-8 border-b-2 border-transparent">
+                    <button
+                      onClick={() => setActiveTab('review')}
+                      className={`pb-4 px-2 font-semibold text-sm transition-colors relative ${
+                        activeTab === 'review' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        📖 复习 (Review)
+                      </div>
+                      {activeTab === 'review' && (
+                        <div className="absolute bottom-[-2px] left-0 w-full h-0.5 bg-indigo-600 rounded-t-full" />
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('exercise')}
+                      className={`pb-4 px-2 font-semibold text-sm transition-colors relative ${
+                        activeTab === 'exercise' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        ✍️ 练习作业 (Exercises)
+                      </div>
+                      {activeTab === 'exercise' && (
+                        <div className="absolute bottom-[-2px] left-0 w-full h-0.5 bg-indigo-600 rounded-t-full" />
+                      )}
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('reading')}
+                      className={`pb-4 px-2 font-semibold text-sm transition-colors relative ${
+                        activeTab === 'reading' ? 'text-indigo-600' : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        💬 朗读短文 (Reading)
+                      </div>
+                      {activeTab === 'reading' && (
+                        <div className="absolute bottom-[-2px] left-0 w-full h-0.5 bg-indigo-600 rounded-t-full" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {activeTab === 'review' && <ReviewSection />}
+                {activeTab === 'exercise' && <ExerciseSection />}
+                {activeTab === 'reading' && <ReadingSection />}
+              </main>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
